@@ -90,10 +90,7 @@ export class AnalysisJobService {
           fencingToken: nextToken,
           updatedAt: new Date(now).toISOString(),
         })
-        .where("id = :id AND fencingToken = :expected", {
-          id: jobId,
-          expected: job.fencingToken,
-        })
+        .where({ id: jobId, fencingToken: job.fencingToken })
         .execute();
 
       if (!updated.affected) return null;
@@ -132,10 +129,7 @@ export class AnalysisJobService {
         leaseUntil: done ? undefined : new Date(Date.now() + JOB_LEASE_MS).toISOString(),
         updatedAt: new Date().toISOString(),
       })
-      .where("id = :id AND fencingToken = :token AND status = 'running'", {
-        id: jobId,
-        token: fencingToken,
-      })
+      .where({ id: jobId, fencingToken, status: "running" })
       .execute();
     return Boolean(res.affected && res.affected > 0);
   }

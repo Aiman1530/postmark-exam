@@ -57,6 +57,7 @@ services:
       CLERK_PASSWORD: ${CLERK_PASSWORD:?}
       INSPECTOR_PASSWORD: ${INSPECTOR_PASSWORD:?}
       JUDGE_PASSWORD: ${JUDGE_PASSWORD:?}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       INSTANCE_ID: press-1
     command: ["node", "dist/worker.js"]
     healthcheck:
@@ -71,6 +72,7 @@ services:
       CLERK_PASSWORD: ${CLERK_PASSWORD:?}
       INSPECTOR_PASSWORD: ${INSPECTOR_PASSWORD:?}
       JUDGE_PASSWORD: ${JUDGE_PASSWORD:?}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       INSTANCE_ID: press-2
     command: ["node", "dist/worker.js"]
     healthcheck:
@@ -85,6 +87,7 @@ services:
       CLERK_PASSWORD: ${CLERK_PASSWORD:?}
       INSPECTOR_PASSWORD: ${INSPECTOR_PASSWORD:?}
       JUDGE_PASSWORD: ${JUDGE_PASSWORD:?}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       INSTANCE_ID: api-east
 
   west:
@@ -96,6 +99,7 @@ services:
       CLERK_PASSWORD: ${CLERK_PASSWORD:?}
       INSPECTOR_PASSWORD: ${INSPECTOR_PASSWORD:?}
       JUDGE_PASSWORD: ${JUDGE_PASSWORD:?}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
       INSTANCE_ID: api-west
 
   edge:
