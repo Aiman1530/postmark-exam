@@ -1,0 +1,52 @@
+{
+  "name": "postmark-office-of-tomorrow",
+  "version": "2.0.0",
+  "architecture": {
+    "engine": "src/engine/ (pure TypeScript, shared by CLI, NestJS API, React UI, and Web Worker)",
+    "checker": "scripts/checker.cjs (standalone zero-import process)",
+    "backend": "NestJS 11 + TypeORM (PostgreSQL / SQL.js) + Redis Streams + Prometheus + OpenTelemetry",
+    "frontend": "React 19 + Redux Toolkit + React Router 7 + Web Worker + IndexedDB + Service Worker",
+    "infra": "Docker Compose (NGINX, 2 API replicas, PostgreSQL private, Redis, 2 press workers, Prometheus, Grafana, OTel Collector)"
+  },
+  "data": [
+    "data/quay.json",
+    "data/mirror.json",
+    "data/morning.json",
+    "data/evening.json"
+  ],
+  "routes": [
+    "/register",
+    "/editor",
+    "/laboratory",
+    "/margins",
+    "/journal"
+  ],
+  "scripts": [
+    "scripts/ruling.cjs",
+    "scripts/checker.cjs",
+    "scripts/reconcile.cjs",
+    "scripts/export-openapi.cjs",
+    "scripts/load-fault.cjs",
+    "scripts/field.cjs",
+    "scripts/replay.cjs",
+    "scripts/rehearsal.cjs",
+    "scripts/ferry.cjs",
+    "scripts/setup.cjs"
+  ],
+  "tests": [
+    "tests/office.test.cjs",
+    "tests/engine.test.cjs",
+    "tests/checker.test.cjs",
+    "tests/crdt.test.cjs",
+    "tests/api.test.cjs",
+    "tests/e2e.test.cjs"
+  ],
+  "docs": [
+    "OPERATING_GUIDE.md",
+    "docs/adr/001-pure-engine-and-checker.md",
+    "docs/adr/002-transactional-outbox-and-fencing.md",
+    "docs/adr/003-orset-crdt-offline-sync.md",
+    "ops/openapi.json",
+    "ops/Postmark.postman_collection.json"
+  ]
+}

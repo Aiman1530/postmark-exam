@@ -1,0 +1,81 @@
+name: Tribunal CI/CD
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npm test
+      - name: Generate CycloneDX SBOM
+        run: npx --yes @cyclonedx/cyclonedx-npm --output-file sbom.cdx.json
+      - name: Build Docker image
+        run: docker build -t postmark:local .
+      - name: Vulnerability scan (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: postmark:local
+          severity: CRITICAL,HIGH
+          exit-code: "0"
+      - name: Boot full stack and run smoke + load tests
+        run: |
+          node scripts/setup.cjs
+          docker compose up --no-build -d --wait
+          BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/rehearsal.cjs
+          BASE_URL=http://127.0.0.1:8080 node --env-file=.env scripts/load-fault.cjs
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sbom
+          path: sbom.cdx.json
+      - if: always()
+        run: docker compose down
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.image.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: image
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build -t "$repo:$GITHUB_SHA" .
+          docker push "$repo:$GITHUB_SHA"
+          echo "ref=$(docker inspect --format='{{index .RepoDigests 0}}' "$repo:$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    if: vars.ENABLE_RELEASE == 'yes'
+    needs: publish
+    runs-on: [self-hosted, postmark]
+    environment: tribunal
+    concurrency: postmark-release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash ops/release.sh
+        env:
+          IMAGE: ${{ needs.publish.outputs.image }}
+          RELEASE_DIR: ${{ vars.RELEASE_DIR }}

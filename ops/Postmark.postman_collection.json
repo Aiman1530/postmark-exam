@@ -1,0 +1,236 @@
+{
+  "info": {
+    "name": "Postmark — The Office of Tomorrow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Executable collection for Postmark v2: auth/refresh/logout, charter validation, hearing lifecycle, replay, ruling, analysis jobs, OR-Set annotations, and bulletin coverage."
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{base}}/health" }
+    },
+    {
+      "name": "OpenAPI Spec",
+      "request": { "method": "GET", "url": "{{base}}/api/openapi.json" }
+    },
+    {
+      "name": "Sign in",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/login",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"{{role}}\", \"password\": \"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const j = pm.response.json();",
+              "  pm.collectionVariables.set('token', j.token);",
+              "  pm.collectionVariables.set('refreshToken', j.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refresh Token",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/refresh",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"refreshToken\": \"{{refreshToken}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const j = pm.response.json();",
+              "  pm.collectionVariables.set('token', j.token);",
+              "  pm.collectionVariables.set('refreshToken', j.refreshToken);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Charter",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/charter",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Canonical Charter",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/charter/canonical",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Hearing State",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/hearing/{{hearing}}",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Open Hearing",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/hearing/{{hearing}}",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"open\", \"start\": 0, \"version\": 0, \"key\": \"open-{{$guid}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Deliver Letter",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/hearing/{{hearing}}",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"deliver\", \"letter\": \"BELL\", \"version\": 1, \"key\": \"del-{{$guid}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Journal",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/hearing/{{hearing}}/events",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Replay Verification",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/hearing/{{hearing}}/replay",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Formal Ruling",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/hearing/{{hearing}}/ruling",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Analysis",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/hearing/{{hearing}}/analysis",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Inspect Word",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/hearing/{{hearing}}/check",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"bits\": \"00000000\", \"permits\": []}"
+        }
+      }
+    },
+    {
+      "name": "Plan (Sealed Pouch)",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/hearing/{{hearing}}/plan",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Start Permit Job",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/hearing/{{hearing}}/jobs",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "List Permit Jobs",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/hearing/{{hearing}}/jobs",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "List Notes",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/hearing/{{hearing}}/notes",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Bulletins",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/hearing/{{hearing}}/bulletins",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Bulletin Coverage",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/hearing/{{hearing}}/bulletins/coverage",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    },
+    {
+      "name": "Sign out",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/logout",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "base", "value": "http://127.0.0.1:3000" },
+    { "key": "role", "value": "clerk" },
+    { "key": "password", "value": "clerk-local" },
+    { "key": "hearing", "value": "postman" },
+    { "key": "token", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ]
+}

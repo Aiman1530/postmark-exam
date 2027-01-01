@@ -1,0 +1,9 @@
+{
+  "name": "Postmark — The Office of Tomorrow",
+  "short_name": "Postmark",
+  "start_url": "/register",
+  "display": "standalone",
+  "background_color": "#f4efe2",
+  "theme_color": "#132a28",
+  "icons": []
+}
